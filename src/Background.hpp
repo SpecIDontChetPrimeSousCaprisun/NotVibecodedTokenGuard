@@ -3,6 +3,13 @@
 #include "Font.hpp"
 #include "Shader.hpp"
 
+struct CharResult {
+    CharResult(char character, glm::vec3 color);
+
+    char character;
+    glm::vec3 color;
+};
+
 class Background {
 public:
     static void init();
@@ -11,4 +18,6 @@ private:
     static Font* font;
     static Shader* shader;
     static unsigned int VAO, VBO;
+
+    static CharResult getCharacter(float x, float y);
 };

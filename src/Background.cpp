@@ -44,7 +44,6 @@ void Background::draw() {
 	)
     );
 
-    shader->setVec3("color", glm::vec3(1.0f, 1.0f, 1.0f));
     shader->setVec3("colorChange", glm::vec3(1.0f, 1.0f, 1.0f));
 
     glActiveTexture(GL_TEXTURE0);
@@ -63,8 +62,10 @@ void Background::draw() {
 
     while (y < Window::height) {
 	while (x < Window::width) {
-	    unsigned char c = 36;
-	    int glyphIndex = c - 32;
+	    CharResult result = getCharacter(x, y);
+	    int glyphIndex = result.character - 32;
+
+	    shader->setVec3("color", result.color);
 
 	    stbtt_aligned_quad q;
 
@@ -98,4 +99,31 @@ void Background::draw() {
     }
 
     glBindVertexArray(0);
+}
+
+CharResult::CharResult(char character, glm::vec3 color) : character(character), color(color) {}
+
+CharResult Background::getCharacter(float x, float y) {
+    double mouseX;
+    double mouseY;
+
+    glfwGetCursorPos(Window::window, &mouseX, &mouseY);
+
+    float timeFactor = 0.35;
+
+    glm::vec2 pos(x, y);
+    glm::vec2 center(Window::width / 2, Window::height / 2);
+    glm::vec2 pupilPos(center.x + (mouseX - center.x) * timeFactor, center.y + (mouseY - center.y) * timeFactor);
+
+    if (glm::distance(pos, pupilPos) < 100) {
+	return CharResult(
+	    " "[0],
+	    glm::vec3(1.0f)
+	);
+    }
+
+    return CharResult(
+	"$"[0],
+	glm::vec3(1.0f)
+    );
 }

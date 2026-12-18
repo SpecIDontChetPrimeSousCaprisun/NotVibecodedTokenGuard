@@ -123,15 +123,21 @@ void UIElement::drawChildren() {
 void UIElement::updateWorldCoordinates() {
     if (!parent) { 
 	worldPosition = position;
+	worldSize = size;
 
 	return;
     }
 
-    worldPosition = parent->getWorldPosition() + position;
+    worldPosition = parent->getWorldPosition() + parent->getWorldSize() * position;
+    worldSize = parent->getWorldSize() * size;
 }
 
 glm::vec2 UIElement::getWorldPosition() {
     return worldPosition;
+}
+
+glm::vec2 UIElement::getWorldSize() {
+    return worldSize;
 }
 
 void UIElement::update() {}
@@ -142,12 +148,12 @@ void UIElement::draw() {
 
     model = glm::translate(
 	model,
-	glm::vec3(getWorldPosition(), 0.0f)
+	glm::vec3(getWorldPosition() * glm::vec2(Window::width, Window::height), 0.0f)
     );
 
     model = glm::scale(
 	model,
-	glm::vec3(size * glm::vec2(Window::width, Window::height), 1.0f)
+	glm::vec3(getWorldSize() * glm::vec2(Window::width, Window::height), 1.0f)
     );
 
     glm::mat4 projection = glm::ortho(
@@ -161,6 +167,8 @@ void UIElement::draw() {
 
     shader->setMatrix("model", model);
     shader->setMatrix("projection", projection);
+    shader->setVec3("color", color);
+    shader->setFloat("transparency", transparency);
 
     glBindVertexArray(VAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);

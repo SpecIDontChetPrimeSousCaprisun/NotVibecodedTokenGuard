@@ -21,8 +21,9 @@ public:
     glm::vec2 getWorldSize();
 
     glm::vec2 position = glm::vec2(0.0f);
-    glm::vec2 size = glm::vec2(0.25f);
+    glm::vec2 size = glm::vec2(1.0f);
     glm::vec3 color = glm::vec3(1.0f);
+    float transparency = 0.0f;
 protected:
     virtual void update();
     virtual void draw();
@@ -35,4 +36,5 @@ private:
     UIElement* parent = nullptr;
     std::vector<UIElement*> children;
     glm::vec2 worldPosition = glm::vec2(0.0f);
+    glm::vec2 worldSize = glm::vec2(0.0f);
 };

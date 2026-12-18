@@ -235,6 +235,13 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
 	}
     }
 
+    if (randNum % 101 > ((1 - (distance / (Window::width / 2))) + 0.65) * 100 && distance > 330) {
+	return CharResult(
+	    "AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
+	    glm::vec3(1.0f, 0.25f, 0.25f)
+	);
+    }
+
     return CharResult(
 	"AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
 	glm::vec3(1.0f)

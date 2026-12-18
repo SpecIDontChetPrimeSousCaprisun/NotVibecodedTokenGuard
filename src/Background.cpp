@@ -7,8 +7,13 @@
 
 Font* Background::font = nullptr;
 Shader* Background::shader = nullptr;
+Shader* Background::glichShader = nullptr;
 unsigned int Background::VAO = 0;
 unsigned int Background::VBO = 0;
+unsigned int Background::glichVAO = 0;
+unsigned int Background::glichVBO = 0;
+unsigned int Background::FBO = 0;
+unsigned int Background::glichTexture = 0;
 glm::vec2 Background::ogTopLid1 = glm::vec2(0.6f, 0.075f);
 glm::vec2 Background::ogBottomLid1 = glm::vec2(0.45f, 0.9f);
 bool Background::blinking = false;
@@ -34,9 +39,76 @@ std::vector<glm::vec2> Background::bottomLid = {
 void Background::init() {
     font = new Font("fonts/JetBrainsMonoNerd.ttf", 16.0f);
     shader = new Shader("shaders/textVert.glsl", "shaders/textFrag.glsl");
+    glichShader = new Shader("shaders/glichVert.glsl", "shaders/glichFrag.glsl");
 
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
+    glGenVertexArrays(1, &glichVAO);
+    glGenBuffers(1, &glichVBO);
+    glGenFramebuffers(1, &FBO);
+    glGenTextures(1, &glichTexture);
+
+    glBindTexture(GL_TEXTURE_2D, glichTexture);
+  
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Window::width, Window::height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, glichTexture, 0);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+	std::cout << "Framebuffer is incomplete!\n";
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+    float vertices[] = {
+      // positions   // UVs
+      0.0f, 0.0f,    0.0f, 0.0f,
+      1.0f, 0.0f,    1.0f, 0.0f,
+      1.0f, 1.0f,    1.0f, 1.0f,
+
+      1.0f, 1.0f,    1.0f, 1.0f,
+      0.0f, 1.0f,    0.0f, 1.0f,
+      0.0f, 0.0f,    0.0f, 0.0f
+    };
+
+    glBindVertexArray(glichVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, glichVBO);
+
+    glBufferData(
+        GL_ARRAY_BUFFER,
+        sizeof(vertices),
+        &vertices,
+        GL_STATIC_DRAW
+    );
+
+    // position
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(
+        0,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        4 * sizeof(float),
+        (void*)0
+    );
+
+    // UV
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(
+        1,
+        2,
+        GL_FLOAT,
+        GL_FALSE,
+        4 * sizeof(float),
+        (void*)(2 * sizeof(float))
+    );
+
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
 
     glBindVertexArray(VAO);
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -51,10 +123,15 @@ void Background::init() {
     glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
     glEnableVertexAttribArray(1);
 
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindVertexArray(0);
 }
 
 void Background::draw() {
+    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(0, 0, Window::width, Window::height);
     glUseProgram(shader->program);
     
     shader->setMatrix(
@@ -134,6 +211,18 @@ void Background::draw() {
 	ii = 0;
     }
 
+    glBindVertexArray(0);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);   
+    glViewport(0, 0, Window::width, Window::height);
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glUseProgram(glichShader->program);
+
+    glBindTexture(GL_TEXTURE_2D, glichTexture);
+
+    glBindVertexArray(glichVAO);
+    glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
 }
 
@@ -255,7 +344,7 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
     if (randNum % 101 > ((1 - (distance / (Window::width / 2))) + 0.65) * 100 && distance > 330) { // Blood
 	return CharResult(
 	    "AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
-	    glm::vec3(1.0f, 0.25f, 0.25f)
+	    glm::vec3(0.75f, 0.0f, 0.0f)
 	);
     }
 

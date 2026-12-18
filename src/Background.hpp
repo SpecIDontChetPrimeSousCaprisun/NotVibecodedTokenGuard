@@ -20,7 +20,9 @@ public:
 private:
     static Font* font;
     static Shader* shader;
-    static unsigned int VAO, VBO;
+    static Shader* glichShader;
+    static unsigned int VAO, VBO, glichVAO, glichVBO;
+    static unsigned int FBO, glichTexture;
     static std::vector<std::vector<int>> randNums;
     static std::vector<glm::vec2> streaks;
     static std::vector<glm::vec2> topLid;

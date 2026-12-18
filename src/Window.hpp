@@ -15,4 +15,5 @@ public:
     static int width;
 private:
     static void initOtherClasses();
+    static void frameBufferSizeCallback(GLFWwindow*, int newWidth, int newHeight);
 };

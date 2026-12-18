@@ -19,7 +19,6 @@ bool Window::init() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    glfwWindowHint(GLFW_DEPTH_BITS, 24);
     window = glfwCreateWindow(width, height, "3dgame", NULL, NULL);
 
     if (window == NULL) {
@@ -29,7 +28,7 @@ bool Window::init() {
     }
 
     glfwMakeContextCurrent(window);
-    // TODO: glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
+    glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
 	std::cout << "Failed to initialize GLAD" << std::endl;
@@ -45,6 +44,12 @@ bool Window::init() {
     initOtherClasses();
 
     return true;
+}
+
+void Window::frameBufferSizeCallback(GLFWwindow*, int newWidth, int newHeight) {
+    width = newWidth;
+    height = newHeight;
+    glViewport(0, 0, width, height);
 }
 
 void Window::mainLoop() {

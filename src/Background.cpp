@@ -1,5 +1,5 @@
 #include <glad/glad.h>
-#include <iostream>
+#include <cstdlib>
 
 #include "Background.hpp"
 #include "Window.hpp"
@@ -8,6 +8,7 @@ Font* Background::font = nullptr;
 Shader* Background::shader = nullptr;
 unsigned int Background::VAO = 0;
 unsigned int Background::VBO = 0;
+std::vector<std::vector<int>> Background::randNums = {};
 
 void Background::init() {
     font = new Font("fonts/JetBrainsMonoNerd.ttf", 16.0f);
@@ -59,13 +60,21 @@ void Background::draw() {
 
     float x = 0.0f;
     float y = 0.0f;
+    int i = 0;
+    int ii = 0;
 
     while (y < Window::height) {
+	while (randNums.size() <= i) randNums.push_back(std::vector<int>());
 	while (x < Window::width) {
-	    CharResult result = getCharacter(x, y);
+	    if (randNums[i].size() <= ii) {
+		randNums[i].insert(randNums[i].begin() + ii, rand());
+	    }
+
+	    CharResult result = getCharacter(x, y, randNums[i][ii]);
 	    int glyphIndex = result.character - 32;
 
 	    shader->setVec3("color", result.color);
+	    shader->setVec3("colorChange", result.color);
 
 	    stbtt_aligned_quad q;
 
@@ -92,10 +101,13 @@ void Background::draw() {
 	    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
 
 	    glDrawArrays(GL_TRIANGLES, 0, 6);
+	    ii++;
 	}
 
 	x = 0.0f;
 	y += 16;
+	i++;
+	ii = 0;
     }
 
     glBindVertexArray(0);
@@ -103,7 +115,7 @@ void Background::draw() {
 
 CharResult::CharResult(char character, glm::vec3 color) : character(character), color(color) {}
 
-CharResult Background::getCharacter(float x, float y) {
+CharResult Background::getCharacter(float x, float y, int randNum) {
     double mouseX;
     double mouseY;
 
@@ -114,16 +126,27 @@ CharResult Background::getCharacter(float x, float y) {
     glm::vec2 pos(x, y);
     glm::vec2 center(Window::width / 2, Window::height / 2);
     glm::vec2 pupilPos(center.x + (mouseX - center.x) * timeFactor, center.y + (mouseY - center.y) * timeFactor);
+    float distance = glm::distance(pos, pupilPos);
 
-    if (glm::distance(pos, pupilPos) < 100) {
+    if (distance < 100) { // Pupil
 	return CharResult(
 	    " "[0],
 	    glm::vec3(1.0f)
 	);
+    } else if (distance < 130) {
+	return CharResult(
+	    "t][lI"[randNum % 6],
+	    glm::vec3(0.4f, 0.3f, 0.3f)
+	);
+    } else if (distance > 300 && distance < 330) {
+	return CharResult(
+	    "=<][t"[randNum % 6],
+	    glm::vec3(0.1f)
+	);
     }
 
     return CharResult(
-	"$"[0],
+	"AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
 	glm::vec3(1.0f)
     );
 }

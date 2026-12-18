@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Font.hpp"
 #include "Shader.hpp"
 
@@ -18,6 +20,7 @@ private:
     static Font* font;
     static Shader* shader;
     static unsigned int VAO, VBO;
+    static std::vector<std::vector<int>> randNums;
 
-    static CharResult getCharacter(float x, float y);
+    static CharResult getCharacter(float x, float y, int randNum);
 };

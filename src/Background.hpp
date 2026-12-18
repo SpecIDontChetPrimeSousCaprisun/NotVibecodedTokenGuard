@@ -16,6 +16,7 @@ class Background {
 public:
     static void init();
     static void draw();
+    static void blink();
 private:
     static Font* font;
     static Shader* shader;
@@ -24,6 +25,11 @@ private:
     static std::vector<glm::vec2> streaks;
     static std::vector<glm::vec2> topLid;
     static std::vector<glm::vec2> bottomLid;
+    static glm::vec2 ogTopLid1;
+    static glm::vec2 ogBottomLid1;
+    static bool blinking;
+    static float blinkTime;
 
     static CharResult getCharacter(float x, float y, int randNum);
+    static void blinkUpd();
 };

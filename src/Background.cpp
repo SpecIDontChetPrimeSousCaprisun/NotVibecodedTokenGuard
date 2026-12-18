@@ -9,6 +9,10 @@ Font* Background::font = nullptr;
 Shader* Background::shader = nullptr;
 unsigned int Background::VAO = 0;
 unsigned int Background::VBO = 0;
+glm::vec2 Background::ogTopLid1 = glm::vec2(0.6f, 0.075f);
+glm::vec2 Background::ogBottomLid1 = glm::vec2(0.45f, 0.9f);
+bool Background::blinking = false;
+float Background::blinkTime = 0.0f;
 std::vector<std::vector<int>> Background::randNums = {};
 std::vector<glm::vec2> Background::streaks = {
     glm::vec2((rand() % 201) - 100, (rand() % 201) - 100),
@@ -18,12 +22,12 @@ std::vector<glm::vec2> Background::streaks = {
 };
 std::vector<glm::vec2> Background::topLid = {
     glm::vec2(0.05f, 0.3f),
-    glm::vec2(0.6f, 0.075f),
+    Background::ogTopLid1,
     glm::vec2(0.95f, 0.45f)
 };
 std::vector<glm::vec2> Background::bottomLid = {
     glm::vec2(0.05f, 0.3f),
-    glm::vec2(0.45f, 0.9f),
+    Background::ogBottomLid1,
     glm::vec2(0.95f, 0.45f)
 };
 
@@ -74,6 +78,9 @@ void Background::draw() {
     shader->setVec2("resolution", glm::vec2(Window::width, Window::height));
 
     glBindVertexArray(VAO);
+
+    if (rand() % 51 == 50) blink();
+    blinkUpd();
 
     float x = 0.0f;
     float y = 0.0f;
@@ -235,7 +242,7 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
 	}
     }
 
-    if (randNum % 101 > ((1 - (distance / (Window::width / 2))) + 0.65) * 100 && distance > 330) {
+    if (randNum % 101 > ((1 - (distance / (Window::width / 2))) + 0.65) * 100 && distance > 330) { // Blood
 	return CharResult(
 	    "AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
 	    glm::vec3(1.0f, 0.25f, 0.25f)
@@ -246,4 +253,34 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
 	"AZERTYUIOPQSDFGHJKLMWXCVBN$@"[randNum % 29],
 	glm::vec3(1.0f)
     );
+}
+
+void Background::blink() {
+    if (blinking) return;
+
+    blinking = true;
+    blinkTime = 0.0f;
+}
+
+void Background::blinkUpd() {
+    if (!blinking) return;
+
+    blinkTime += 10.0f * Window::dt;
+
+    if (blinkTime < 1.0f) {
+	topLid[1] = ogTopLid1 + (ogBottomLid1 - ogTopLid1) * (blinkTime / 2);
+	bottomLid[1] = ogBottomLid1 + (ogTopLid1 - ogBottomLid1) * (blinkTime / 2);
+    } else {
+	if (blinkTime > 2.0f) {
+	    blinking = false;
+	    topLid[1] = ogTopLid1;
+	    bottomLid[1] = ogBottomLid1;
+	    return;
+	}
+
+	float t = 0.5f - ((blinkTime - 1) / 2);
+
+	topLid[1] = ogTopLid1 + (ogBottomLid1 - ogTopLid1) * t;
+	bottomLid[1] = ogBottomLid1 + (ogTopLid1 - ogBottomLid1) * t;
+    }
 }

@@ -25,6 +25,7 @@ private:
     static unsigned int VAO, VBO, glichVAO, glichVBO;
     static unsigned int FBO, glichTexture;
     static std::vector<std::vector<int>> randNums;
+    static std::vector<int> randLineNums;
     static std::vector<glm::vec2> streaks;
     static std::vector<glm::vec2> topLid;
     static std::vector<glm::vec2> bottomLid;
@@ -33,6 +34,6 @@ private:
     static bool blinking;
     static float blinkTime;
 
-    static CharResult getCharacter(float x, float y, int randNum);
+    static CharResult getCharacter(float x, float y, int randNum, int randLineNum);
     static void blinkUpd();
 };

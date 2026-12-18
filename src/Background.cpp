@@ -19,6 +19,7 @@ glm::vec2 Background::ogBottomLid1 = glm::vec2(0.45f, 0.9f);
 bool Background::blinking = false;
 float Background::blinkTime = 0.0f;
 std::vector<std::vector<int>> Background::randNums = {};
+std::vector<int> Background::randLineNums = {};
 std::vector<glm::vec2> Background::streaks = {
     glm::vec2((rand() % 201) - 100, (rand() % 201) - 100),
     glm::vec2((rand() % 201) - 100, (rand() % 201) - 100),
@@ -173,13 +174,17 @@ void Background::draw() {
     int ii = 0;
 
     while (y < Window::height) {
-	while (randNums.size() <= i) randNums.push_back(std::vector<int>());
+	while (randNums.size() <= i) {
+	    randNums.push_back(std::vector<int>());
+	    randLineNums.push_back(rand());
+	}
+
 	while (x < Window::width) {
 	    if (randNums[i].size() <= ii) {
 		randNums[i].insert(randNums[i].begin() + ii, rand());
 	    }
 
-	    CharResult result = getCharacter(x, y, randNums[i][ii]);
+	    CharResult result = getCharacter(x, y, randNums[i][ii], randLineNums[i]);
 	    int glyphIndex = result.character - 32;
 
 	    shader->setVec3("color", result.color);
@@ -273,7 +278,7 @@ glm::vec2 quadraticBezier(glm::vec2 P0, glm::vec2 P1, glm::vec2 P2, float t) {
     return ((1 - t) * (1 - t)) * P0 + 2 * (1 - t) * t * P1 + (t * t) * P2;
 }
 
-CharResult Background::getCharacter(float x, float y, int randNum) {
+CharResult Background::getCharacter(float x, float y, int randNum, int randLineNum) {
     double mouseX;
     double mouseY;
 
@@ -290,6 +295,14 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
     float t = 0.0f;
     glm::vec2 closestTopLid = glm::vec2(0.0f);
     glm::vec2 closestBottomLid = glm::vec2(0.0f);
+    bool lineGliched = blinking && randLineNum % 3 == 1;
+
+    if (lineGliched && (rand() % 201) / 100.0f > blinkTime + 100) {
+	return CharResult(
+	    " "[0],
+	    glm::vec3(0.0f)
+	);
+    }
 
     std::vector<glm::vec2> realTopLid;
     std::vector<glm::vec2> realBottomLid;
@@ -398,6 +411,7 @@ void Background::blinkUpd() {
     } else {
 	if (blinkTime > 2.0f) {
 	    blinking = false;
+	    blinkTime = 0.0f;
 	    topLid[1] = ogTopLid1;
 	    bottomLid[1] = ogBottomLid1;
 	    return;

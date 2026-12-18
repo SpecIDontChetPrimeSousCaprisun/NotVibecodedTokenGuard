@@ -2,15 +2,18 @@
 
 #include "Window.hpp"
 #include "Background.hpp"
+#include "UIElement.hpp"
 
 GLFWwindow* Window::window = nullptr;
 double Window::dt = 0;
 double Window::lastFrame = glfwGetTime();
 int Window::width = 1600;
 int Window::height = 1200;
+UIElement* Window::parent = nullptr;
 
 void Window::initOtherClasses() {
     Background::init();
+    UIElement::init();
 }
 
 bool Window::init() {
@@ -43,6 +46,8 @@ bool Window::init() {
 
     initOtherClasses();
 
+    parent = new UIElement();
+
     return true;
 }
 
@@ -69,6 +74,8 @@ void Window::mainLoop() {
         glClear(GL_COLOR_BUFFER_BIT);
 
 	Background::draw();
+	parent->updateChildren();
+	parent->drawChildren();
 
 	glfwSwapBuffers(window);
     }

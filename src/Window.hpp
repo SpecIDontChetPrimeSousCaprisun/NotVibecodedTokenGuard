@@ -3,6 +3,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include "UIElement.hpp"
+
 class Window {
 public:
     static bool init();
@@ -13,6 +15,7 @@ public:
     static double lastFrame;
     static int height;
     static int width;
+    static UIElement* parent;
 private:
     static void initOtherClasses();
     static void frameBufferSizeCallback(GLFWwindow*, int newWidth, int newHeight);

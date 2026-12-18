@@ -45,24 +45,8 @@ void Background::init() {
     glGenBuffers(1, &VBO);
     glGenVertexArrays(1, &glichVAO);
     glGenBuffers(1, &glichVBO);
-    glGenFramebuffers(1, &FBO);
-    glGenTextures(1, &glichTexture);
 
-    glBindTexture(GL_TEXTURE_2D, glichTexture);
-  
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Window::width, Window::height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glBindTexture(GL_TEXTURE_2D, 0);
-
-    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
-    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, glichTexture, 0);
-
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-	std::cout << "Framebuffer is incomplete!\n";
-    }
-
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    onSizeChange();
 
     float vertices[] = {
       // positions   // UVs
@@ -127,9 +111,33 @@ void Background::init() {
     glBindVertexArray(0);
 }
 
+void Background::onSizeChange() {
+    if (FBO) glDeleteFramebuffers(1, &FBO);
+    if (glichTexture) glDeleteFramebuffers(1, &glichTexture);
+
+    glGenFramebuffers(1, &FBO);
+    glGenTextures(1, &glichTexture);
+
+    glBindTexture(GL_TEXTURE_2D, glichTexture);
+  
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, Window::width, Window::height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, glichTexture, 0);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+	std::cout << "Framebuffer is incomplete!\n";
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
 void Background::draw() {
     glBindFramebuffer(GL_FRAMEBUFFER, FBO);
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glViewport(0, 0, Window::width, Window::height);
     glUseProgram(shader->program);
@@ -214,15 +222,33 @@ void Background::draw() {
     glBindVertexArray(0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);   
     glViewport(0, 0, Window::width, Window::height);
-    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
     glUseProgram(glichShader->program);
 
     glBindTexture(GL_TEXTURE_2D, glichTexture);
 
+    glichShader->setBool("gliched", false);
+    glichShader->setVec2("displacement", glm::vec2(0.0f));
+
     glBindVertexArray(glichVAO);
     glDrawArrays(GL_TRIANGLES, 0, 6);
+
+    if (blinking) {
+	glichShader->setBool("gliched", true);
+	glichShader->setVec3("color", glm::vec3(0.0f, 0.75f, 1.0f));
+	glichShader->setVec2("displacement", glm::vec2((rand() % 11) / 100.0f, (rand() % 11) / 100.0f));
+
+	glDrawArrays(GL_TRIANGLES, 0, 6);
+
+	glichShader->setBool("gliched", true);
+	glichShader->setVec3("color", glm::vec3(1.0f, 0.0f, 0.35f));
+	glichShader->setVec2("displacement", glm::vec2(-(rand() % 11) / 100.0f, -(rand() % 11) / 100.0f));
+
+	glDrawArrays(GL_TRIANGLES, 0, 6);
+    }
+
     glBindVertexArray(0);
 }
 

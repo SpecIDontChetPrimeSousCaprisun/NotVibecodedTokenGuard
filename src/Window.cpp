@@ -50,6 +50,8 @@ void Window::frameBufferSizeCallback(GLFWwindow*, int newWidth, int newHeight) {
     width = newWidth;
     height = newHeight;
     glViewport(0, 0, width, height);
+
+    Background::onSizeChange();
 }
 
 void Window::mainLoop() {

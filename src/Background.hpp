@@ -15,6 +15,7 @@ struct CharResult {
 class Background {
 public:
     static void init();
+    static void onSizeChange();
     static void draw();
     static void blink();
 private:

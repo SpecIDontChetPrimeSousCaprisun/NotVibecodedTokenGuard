@@ -22,6 +22,8 @@ private:
     static unsigned int VAO, VBO;
     static std::vector<std::vector<int>> randNums;
     static std::vector<glm::vec2> streaks;
+    static std::vector<glm::vec2> topLid;
+    static std::vector<glm::vec2> bottomLid;
 
     static CharResult getCharacter(float x, float y, int randNum);
 };

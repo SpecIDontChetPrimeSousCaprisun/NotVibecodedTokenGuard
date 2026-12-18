@@ -16,6 +16,16 @@ std::vector<glm::vec2> Background::streaks = {
     glm::vec2((rand() % 201) - 100, (rand() % 201) - 100),
     glm::vec2((rand() % 201) - 100, (rand() % 201) - 100)
 };
+std::vector<glm::vec2> Background::topLid = {
+    glm::vec2(0.05f, 0.3f),
+    glm::vec2(0.6f, 0.075f),
+    glm::vec2(0.95f, 0.45f)
+};
+std::vector<glm::vec2> Background::bottomLid = {
+    glm::vec2(0.05f, 0.3f),
+    glm::vec2(0.45f, 0.9f),
+    glm::vec2(0.95f, 0.45f)
+};
 
 void Background::init() {
     font = new Font("fonts/JetBrainsMonoNerd.ttf", 16.0f);
@@ -137,6 +147,10 @@ double dist(double pct1X, double pct1Y, double pct2X, double pct2Y, double pct3X
      return abs(a * pct1X + b * pct1Y + c) / sqrt(a * a + b * b);
 }
 
+glm::vec2 quadraticBezier(glm::vec2 P0, glm::vec2 P1, glm::vec2 P2, float t) {
+    return ((1 - t) * (1 - t)) * P0 + 2 * (1 - t) * t * P1 + (t * t) * P2;
+}
+
 CharResult Background::getCharacter(float x, float y, int randNum) {
     double mouseX;
     double mouseY;
@@ -149,6 +163,48 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
     glm::vec2 center(Window::width / 2, Window::height / 2);
     glm::vec2 pupilPos(center.x + (mouseX - center.x) * timeFactor, center.y + (mouseY - center.y) * timeFactor);
     float distance = glm::distance(pos, pupilPos);
+    float distTopLid = 1000000.0f;
+    float distBottomLid = 1000000.0f;
+    float t = 0.0f;
+    glm::vec2 closestTopLid = glm::vec2(0.0f);
+    glm::vec2 closestBottomLid = glm::vec2(0.0f);
+
+    std::vector<glm::vec2> realTopLid;
+    std::vector<glm::vec2> realBottomLid;
+
+    for (glm::vec2 position : topLid) {
+	realTopLid.push_back(glm::vec2(position.x * Window::width, position.y * Window::height));
+    }
+
+    for (glm::vec2 position : bottomLid) {
+	realBottomLid.push_back(glm::vec2(position.x * Window::width, position.y * Window::height));
+    }
+
+    while (t < 1.0f) {
+	glm::vec2 topPoint = quadraticBezier(realTopLid[0], realTopLid[1], realTopLid[2], t);
+	glm::vec2 bottomPoint = quadraticBezier(realBottomLid[0], realBottomLid[1], realBottomLid[2], t);
+	float newTopDist = glm::distance(pos, topPoint);
+	float newBottomDist = glm::distance(pos, bottomPoint);
+
+	if (newTopDist < distTopLid) {
+	    distTopLid = newTopDist;
+	    closestTopLid = topPoint;
+	}
+
+	if (newBottomDist < distBottomLid) {
+	    distBottomLid = newBottomDist;
+	    closestBottomLid = bottomPoint;
+	}
+
+	t += 0.01f;
+    }
+
+    if (x < realTopLid[0].x || x > realTopLid[2].x || y < closestTopLid.y || y > closestBottomLid.y) { // Lids
+	return CharResult(
+	    "t][lI"[randNum % 6],
+	    glm::vec3(0.4f, 0.3f, 0.3f)
+	);
+    }
 
     if (distance < 100) { // Pupil
 	return CharResult(

@@ -206,10 +206,20 @@ CharResult Background::getCharacter(float x, float y, int randNum) {
 	t += 0.01f;
     }
 
-    if (x < realTopLid[0].x || x > realTopLid[2].x || y < closestTopLid.y || y > closestBottomLid.y) { // Lids
+    glm::vec3 lidColor(0.225f, 0.0f, 0.0f);
+    bool forcedLine = randNum % 11 == 10;
+
+    if (y < closestTopLid.y) { // Lids
+	bool isInLine = (int)distTopLid % 101 > 50 || forcedLine; 
 	return CharResult(
-	    "t][lI"[randNum % 6],
-	    glm::vec3(0.4f, 0.3f, 0.3f)
+	    isInLine ? forcedLine ? ".;:,"[randNum % 5] : "t][lI"[randNum % 6] : " "[0],
+	    lidColor
+	);
+    } else if (y > closestBottomLid.y) {
+	bool isInLine = (int)distBottomLid % 101 > 50 || forcedLine; 
+	return CharResult(
+	    isInLine ? forcedLine ? ".;:,"[randNum % 5] : "t][lI"[randNum % 6] : " "[0],
+	    lidColor
 	);
     }
 

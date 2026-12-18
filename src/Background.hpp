@@ -21,6 +21,7 @@ private:
     static Shader* shader;
     static unsigned int VAO, VBO;
     static std::vector<std::vector<int>> randNums;
+    static std::vector<glm::vec2> streaks;
 
     static CharResult getCharacter(float x, float y, int randNum);
 };

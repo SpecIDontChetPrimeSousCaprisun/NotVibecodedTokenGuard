@@ -122,14 +122,14 @@ void UIElement::drawChildren() {
 
 void UIElement::updateWorldCoordinates() {
     if (!parent) { 
-	worldPosition = position;
+	worldPosition = position + worldSize * -anchorPoint;
 	worldSize = size;
 
 	return;
     }
 
-    worldPosition = parent->getWorldPosition() + parent->getWorldSize() * position;
     worldSize = parent->getWorldSize() * size;
+    worldPosition = (parent->getWorldPosition() + parent->getWorldSize() * position) + worldSize * -anchorPoint;
 }
 
 glm::vec2 UIElement::getWorldPosition() {

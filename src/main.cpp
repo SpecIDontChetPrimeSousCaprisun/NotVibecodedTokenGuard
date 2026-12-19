@@ -1,9 +1,7 @@
 #include "Window.hpp"
 #include "TextElement.hpp"
 
-int main() {
-    if (!Window::init()) return 1;
-
+void makeTopBar() {
     UIElement* topBar = new UIElement();
     topBar->size = glm::vec2(1.0f, 0.08f);
     topBar->color = glm::vec3(0.0f);
@@ -46,7 +44,8 @@ int main() {
     titleBorder->color = title->color;
 
     TextElement* status = new TextElement();
-    status->position.x = 0.9f;
+    status->position.x = 0.99f;
+    status->anchorPoint.x = 1.0f;
     status->setParent(topBar);
     status->text = "LOCKED";
     status->position.y = 0.1f;
@@ -59,8 +58,12 @@ int main() {
     substatus->text = "VAULT SEALED";
     substatus->size.y = 0.45f;
     substatus->color = glm::vec3(124.0f, 82.0f, 53.0f) / 255.0f;
-    
-    //UIElement* statusCircle = new UIElement();
+}
+
+int main() {
+    if (!Window::init()) return 1;
+
+    makeTopBar();    
 
     Window::mainLoop();
 

@@ -17,13 +17,13 @@ Shader::Shader(std::string vertPath, std::string fragPath) {
     glAttachShader(program, frag);
     glLinkProgram(program);
 
-    int success;
+    GLint success;
     char infoLog[512];
-    glGetProgramiv(program, GL_COMPILE_STATUS, &success);
+    glGetProgramiv(program, GL_LINK_STATUS, &success);
 
-    if (!success) {
+    if (success != GL_TRUE) {
 	glGetShaderInfoLog(program, 512, NULL, infoLog);
-	std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+	std::cout << "ERROR::SHADER::COMPILATION_FAILED\n" << infoLog << std::endl;
     }
 
     glDeleteShader(vert);
@@ -42,13 +42,13 @@ void Shader::createShader(std::string path, unsigned int shader) {
     glShaderSource(shader, 1, &src, NULL);
     glCompileShader(shader);
 
-    int success;
+    GLint success;
     char infoLog[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 
-    if (!success) {
+    if (success != GL_TRUE) {
 	glGetShaderInfoLog(shader, 512, NULL, infoLog);
-	std::cout << "ERROR::SHADER::COMPILATION_FAILED\n" << infoLog << std::endl;
+	std::cout << "ERROR::SHADER::CREATION_FAILED\n" << infoLog << std::endl;
     }
 }
 

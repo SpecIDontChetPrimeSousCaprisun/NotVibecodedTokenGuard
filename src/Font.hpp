@@ -14,6 +14,7 @@ public:
     int getBitmapWidth();
     int getBitmapHeight();
     stbtt_bakedchar* getCdata();
+    float getHeight();
 private:
     unsigned int texture;
     int ascent, descent, lineGap;

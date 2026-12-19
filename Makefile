@@ -5,7 +5,7 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -Iinclude
 WINCXXFLAGS = -std=c++17 -Iinclude -O2 -static -static-libgcc -static-libstdc++
 TARGET = game
 WIN_TARGET = publish/windows/game.exe
-TESTFLAGS = MANGOHUD=1 mangohud __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
+TESTFLAGS = #MANGOHUD=1 mangohud __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only
 
 SRC = $(shell find src -name '*.cpp') $(shell find src -name '*.c')
 OBJ_DIR = build

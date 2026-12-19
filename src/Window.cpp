@@ -3,6 +3,7 @@
 #include "Window.hpp"
 #include "Background.hpp"
 #include "UIElement.hpp"
+#include "TextElement.hpp"
 
 GLFWwindow* Window::window = nullptr;
 double Window::dt = 0;
@@ -14,6 +15,7 @@ UIElement* Window::parent = nullptr;
 void Window::initOtherClasses() {
     Background::init();
     UIElement::init();
+    TextElement::init();
 }
 
 bool Window::init() {

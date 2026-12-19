@@ -243,13 +243,13 @@ void Background::draw() {
     if (blinking) {
 	glichShader->setBool("gliched", true);
 	glichShader->setVec3("color", glm::vec3(0.0f, 0.75f, 1.0f));
-	glichShader->setVec2("displacement", glm::vec2((rand() % 11) / 100.0f, (rand() % 11) / 100.0f));
+	glichShader->setVec2("displacement", glm::vec2(((rand() % 21) - 10) / 100.0f, ((rand() % 21) - 10) / 100.0f));
 
 	glDrawArrays(GL_TRIANGLES, 0, 6);
 
 	glichShader->setBool("gliched", true);
 	glichShader->setVec3("color", glm::vec3(1.0f, 0.0f, 0.35f));
-	glichShader->setVec2("displacement", glm::vec2(-(rand() % 11) / 100.0f, -(rand() % 11) / 100.0f));
+	glichShader->setVec2("displacement", glm::vec2(((rand() % 21) - 10) / 100.0f, ((rand() % 21) - 10) / 100.0f));
 
 	glDrawArrays(GL_TRIANGLES, 0, 6);
     }

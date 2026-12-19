@@ -99,3 +99,7 @@ int Font::getBitmapHeight() {
 stbtt_bakedchar* Font::getCdata() {
     return cdata;
 }
+
+float Font::getHeight() {
+    return height;
+}

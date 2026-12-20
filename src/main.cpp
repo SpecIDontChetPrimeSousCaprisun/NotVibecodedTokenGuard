@@ -1,5 +1,10 @@
 #include "Window.hpp"
 #include "TextElement.hpp"
+#include "Vault.hpp"
+
+UIElement* title2Bg;
+TextElement* title2;
+TextElement* path; 
 
 void makeTopBar() {
     UIElement* topBar = new UIElement();
@@ -60,12 +65,49 @@ void makeTopBar() {
     substatus->color = glm::vec3(124.0f, 82.0f, 53.0f) / 255.0f;
 }
 
+void makeBottomBar() {
+    UIElement* bottomBar = new UIElement();
+    bottomBar->position = glm::vec2(0.0f, 1.0f);
+    bottomBar->anchorPoint = glm::vec2(0.0f, 1.0f);
+    bottomBar->size = glm::vec2(1.0f, 0.025f);
+    bottomBar->color = glm::vec3(0.15f, 0.05f, 0.05f);
+
+    UIElement* bottomBarBorder = new UIElement();
+    bottomBarBorder->setParent(bottomBar);
+    bottomBarBorder->size = glm::vec2(1.0f, 0.1f);
+    bottomBarBorder->color = glm::vec3(0.6f, 0.0f, 0.0f);
+
+    path = new TextElement();
+    path->setParent(bottomBar);
+    path->size.y = 0.5f;
+    path->position = glm::vec2(0.99f, 0.5f);
+    path->anchorPoint = glm::vec2(1.0f, 0.5f);
+    path->text = Vault::getVaultPath();
+
+    title2Bg = new UIElement();
+    title2Bg->setParent(bottomBar);
+    title2Bg->anchorPoint = glm::vec2(1.0f, 0.5f);
+    title2Bg->position.y = 0.5f;
+    title2Bg->color = bottomBarBorder->color;
+
+    title2 = new TextElement();
+    title2->setParent(title2Bg);
+    title2->size.y = 0.5f;
+    title2->position = glm::vec2(0.5f, 0.5f);
+    title2->anchorPoint = glm::vec2(0.5f, 0.5f);
+    title2->text = "Token Vault by melio & TFAAT";
+}
+
 int main() {
     if (!Window::init()) return 1;
 
     makeTopBar();    
+    makeBottomBar();
 
-    Window::mainLoop();
+    Window::mainLoop([]() {
+	title2Bg->size.x = (title2->getWorldTextSize().x / Window::width) + 0.01;
+	title2Bg->position.x = 0.985f - (path->getWorldTextSize().x / Window::width);
+    });
 
     return 0;
 }

@@ -4,6 +4,7 @@
 #include "Background.hpp"
 #include "UIElement.hpp"
 #include "TextElement.hpp"
+#include "Vault.hpp"
 
 GLFWwindow* Window::window = nullptr;
 double Window::dt = 0;
@@ -16,6 +17,7 @@ void Window::initOtherClasses() {
     Background::init();
     UIElement::init();
     TextElement::init();
+    Vault::init();
 }
 
 bool Window::init() {
@@ -61,7 +63,7 @@ void Window::frameBufferSizeCallback(GLFWwindow*, int newWidth, int newHeight) {
     Background::onSizeChange();
 }
 
-void Window::mainLoop() {
+void Window::mainLoop(void (*update)()) {
     while(!glfwWindowShouldClose(window)) {
 	glfwPollEvents();    
 
@@ -75,6 +77,7 @@ void Window::mainLoop() {
 
         glClear(GL_COLOR_BUFFER_BIT);
 
+	update();
 	Background::draw();
 	parent->updateChildren();
 	parent->drawChildren();

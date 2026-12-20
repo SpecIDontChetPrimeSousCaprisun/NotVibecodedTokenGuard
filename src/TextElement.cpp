@@ -66,7 +66,7 @@ void TextElement::draw() {
 
     glBindVertexArray(VAO);
 
-    float x = getWorldPosition().x * Window::width;
+    float x = (getWorldPosition().x * Window::width) + ((getWorldSize().x * Window::width) * anchorPoint.x) - (getWorldTextSize().x * anchorPoint.x);
     float y = (getWorldPosition().y * Window::height) + ((getWorldSize().y * Window::height) / 2) + (font->getHeight() / 4);
     float startX = x;
     float startY = y;

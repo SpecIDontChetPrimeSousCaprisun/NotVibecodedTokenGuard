@@ -8,7 +8,7 @@
 class Window {
 public:
     static bool init();
-    static void mainLoop();
+    static void mainLoop(void (*update)());
     
     static GLFWwindow* window;
     static double dt;

@@ -25,6 +25,7 @@ public:
     glm::vec3 color = glm::vec3(1.0f);
     glm::vec2 anchorPoint = glm::vec2(0.0f);
     float transparency = 0.0f;
+    bool visible = true;
 protected:
     virtual void update();
     virtual void draw();

@@ -1,4 +1,5 @@
 #include <iostream>
+#include <sys/stat.h>
 
 #include "Vault.hpp"
 
@@ -11,4 +12,9 @@ void Vault::init() {
 
 std::filesystem::path Vault::getVaultPath() {
     return vaultPath;
+}
+
+bool Vault::vaultExists() {
+    struct stat sb;
+    return stat(vaultPath.c_str(), &sb) == 0;
 }

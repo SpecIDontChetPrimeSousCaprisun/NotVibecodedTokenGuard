@@ -111,6 +111,8 @@ void UIElement::updateChildren() {
 }
 
 void UIElement::drawChildren() {
+    if (!visible) return;
+
     for (UIElement* child : children) {
 	child->draw();
     }
@@ -142,6 +144,8 @@ glm::vec2 UIElement::getWorldSize() {
 
 void UIElement::update() {}
 void UIElement::draw() {
+    if (!visible) return;
+
     glUseProgram(shader->program);
 
     glm::mat4 model = glm::mat4(1.0f);

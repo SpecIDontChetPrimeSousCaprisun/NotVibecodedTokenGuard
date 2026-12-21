@@ -5,6 +5,15 @@
 UIElement* title2Bg;
 TextElement* title2;
 TextElement* path; 
+UIElement* horizontalTopLeft;
+UIElement* verticalTopLeft;
+UIElement* horizontalTopRight;
+UIElement* verticalTopRight;
+UIElement* horizontalBottomLeft;
+UIElement* verticalBottomLeft;
+UIElement* horizontalBottomRight;
+UIElement* verticalBottomRight;
+UIElement* bg;
 
 void makeTopBar() {
     UIElement* topBar = new UIElement();
@@ -98,15 +107,86 @@ void makeBottomBar() {
     title2->text = "Token Vault by melio & TFAAT";
 }
 
+void makeBottomMenu() {
+    bg = new UIElement();
+    bg->anchorPoint = glm::vec2(0.5f, 1.0f);
+    bg->position = glm::vec2(0.5f, 0.95f);
+    bg->size = glm::vec2(0.5f, 0.175f);
+    bg->color = glm::vec3(0.15f, 0.05f, 0.05f);
+
+    horizontalTopLeft = new UIElement();
+    horizontalTopLeft->setParent(bg);
+    horizontalTopLeft->size = glm::vec2(0.005f, 0.15f);
+    horizontalTopLeft->color = glm::vec3(0.6f, 0.0f, 0.0f);
+
+    verticalTopLeft = new UIElement();
+    verticalTopLeft->setParent(bg);
+    verticalTopLeft->size = glm::vec2(0.05f, 0.025f);
+    verticalTopLeft->color = glm::vec3(0.6f, 0.0f, 0.0f);
+
+    horizontalTopRight = new UIElement();
+    horizontalTopRight->setParent(bg);
+    horizontalTopRight->size = glm::vec2(0.005f, 0.15f);
+    horizontalTopRight->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    horizontalTopRight->anchorPoint = glm::vec2(1.0f, 0.0f);
+    horizontalTopRight->position = glm::vec2(1.0f, 0.0f);
+
+    verticalTopRight = new UIElement();
+    verticalTopRight->setParent(bg);
+    verticalTopRight->size = glm::vec2(0.05f, 0.025f);
+    verticalTopRight->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    verticalTopRight->anchorPoint = glm::vec2(1.0f, 0.0f);
+    verticalTopRight->position = glm::vec2(1.0f, 0.0f);
+
+    horizontalBottomLeft = new UIElement();
+    horizontalBottomLeft->setParent(bg);
+    horizontalBottomLeft->size = glm::vec2(0.005f, 0.15f);
+    horizontalBottomLeft->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    horizontalBottomLeft->anchorPoint = glm::vec2(0.0f, 1.0f);
+    horizontalBottomLeft->position = glm::vec2(0.0f, 1.0f);
+
+    verticalBottomLeft = new UIElement();
+    verticalBottomLeft->setParent(bg);
+    verticalBottomLeft->size = glm::vec2(0.05f, 0.025f);
+    verticalBottomLeft->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    verticalBottomLeft->anchorPoint = glm::vec2(0.0f, 1.0f);
+    verticalBottomLeft->position = glm::vec2(0.0f, 1.0f);
+
+    horizontalBottomRight = new UIElement();
+    horizontalBottomRight->setParent(bg);
+    horizontalBottomRight->size = glm::vec2(0.005f, 0.15f);
+    horizontalBottomRight->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    horizontalBottomRight->anchorPoint = glm::vec2(1.0f, 1.0f);
+    horizontalBottomRight->position = glm::vec2(1.0f, 1.0f);
+
+    verticalBottomRight = new UIElement();
+    verticalBottomRight->setParent(bg);
+    verticalBottomRight->size = glm::vec2(0.05f, 0.025f);
+    verticalBottomRight->color = glm::vec3(0.6f, 0.0f, 0.0f);
+    verticalBottomRight->anchorPoint = glm::vec2(1.0f, 1.0f);
+    verticalBottomRight->position = glm::vec2(1.0f, 1.0f);
+}
+
 int main() {
     if (!Window::init()) return 1;
 
     makeTopBar();    
     makeBottomBar();
+    makeBottomMenu();
 
     Window::mainLoop([]() {
 	title2Bg->size.x = (title2->getWorldTextSize().x / Window::width) + 0.01;
 	title2Bg->position.x = 0.985f - (path->getWorldTextSize().x / Window::width);
+
+	glm::vec2 bgWorldSize = bg->getWorldSize();
+	glm::vec2 horizontalTopRightSize = horizontalTopRight->getWorldSize();
+	glm::vec2 horizontalSize = horizontalTopRight->size;
+	glm::vec2 verticalSize = glm::vec2(horizontalTopRightSize.y, horizontalTopRightSize.x) / bgWorldSize;
+
+	verticalTopRight->size = verticalSize;
+	verticalTopLeft->size = verticalSize;
+	verticalBottomRight->size = verticalSize;
+	verticalBottomLeft->size = verticalSize;
     });
 
     return 0;

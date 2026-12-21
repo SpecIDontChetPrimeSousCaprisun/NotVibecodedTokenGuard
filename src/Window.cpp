@@ -4,6 +4,7 @@
 #include "Background.hpp"
 #include "UIElement.hpp"
 #include "TextElement.hpp"
+#include "TextBox.hpp"
 #include "Vault.hpp"
 
 GLFWwindow* Window::window = nullptr;
@@ -17,6 +18,7 @@ void Window::initOtherClasses() {
     Background::init();
     UIElement::init();
     TextElement::init();
+    TextBox::init();
     Vault::init();
 }
 

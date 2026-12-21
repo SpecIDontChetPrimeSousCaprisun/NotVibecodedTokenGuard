@@ -1,10 +1,11 @@
 #include "Window.hpp"
 #include "TextElement.hpp"
+#include "TextBox.hpp"
 #include "Vault.hpp"
 
 UIElement* title2Bg;
 TextElement* title2;
-TextElement* path; 
+TextBox* path; 
 UIElement* horizontalTopLeft;
 UIElement* verticalTopLeft;
 UIElement* horizontalTopRight;
@@ -14,6 +15,7 @@ UIElement* verticalBottomLeft;
 UIElement* horizontalBottomRight;
 UIElement* verticalBottomRight;
 UIElement* bg;
+TextElement* bgTitle;
 
 void makeTopBar() {
     UIElement* topBar = new UIElement();
@@ -86,7 +88,7 @@ void makeBottomBar() {
     bottomBarBorder->size = glm::vec2(1.0f, 0.1f);
     bottomBarBorder->color = glm::vec3(0.6f, 0.0f, 0.0f);
 
-    path = new TextElement();
+    path = new TextBox();
     path->setParent(bottomBar);
     path->size.y = 0.5f;
     path->position = glm::vec2(0.99f, 0.5f);
@@ -113,6 +115,31 @@ void makeBottomMenu() {
     bg->position = glm::vec2(0.5f, 0.95f);
     bg->size = glm::vec2(0.5f, 0.175f);
     bg->color = glm::vec3(0.15f, 0.05f, 0.05f);
+
+    UIElement* bgTitleBg = new UIElement();
+    bgTitleBg->setParent(bg);
+    bgTitleBg->size = glm::vec2(1.0f, 0.125f);
+    bgTitleBg->color = glm::vec3(0.2f, 0.1f, 0.1f);
+
+    UIElement* bgTitleBorder = new UIElement();
+    bgTitleBorder->setParent(bgTitleBg);
+    bgTitleBorder->position = glm::vec2(0.0f, 1.0f);
+    bgTitleBorder->size = glm::vec2(1.0f, 0.1f);
+    bgTitleBorder->color = glm::vec3(0.6f, 0.0f, 0.0f);
+
+    bgTitle = new TextElement();
+    bgTitle->setParent(bgTitleBg);
+    bgTitle->size = glm::vec2(1.0f, 0.85f);
+    bgTitle->text = "// INITIALIZE NEW VAULT";
+    bgTitle->position = glm::vec2(0.01f, 1.0f);
+    bgTitle->anchorPoint = glm::vec2(0.0f, 1.0f);
+
+    TextElement* bgSubTitle = new TextElement();
+    bgSubTitle->setParent(bgTitleBorder);
+    bgSubTitle->text = "no data ever leaves this computer";
+    bgSubTitle->position = glm::vec2(0.5f, 1.75f);
+    bgSubTitle->size = glm::vec2(1.0f, 6.25f);
+    bgSubTitle->anchorPoint.x = 0.5f;
 
     horizontalTopLeft = new UIElement();
     horizontalTopLeft->setParent(bg);
@@ -180,7 +207,6 @@ int main() {
 
 	glm::vec2 bgWorldSize = bg->getWorldSize();
 	glm::vec2 horizontalTopRightSize = horizontalTopRight->getWorldSize();
-	glm::vec2 horizontalSize = horizontalTopRight->size;
 	glm::vec2 verticalSize = glm::vec2(horizontalTopRightSize.y, horizontalTopRightSize.x) / bgWorldSize;
 
 	verticalTopRight->size = verticalSize;
